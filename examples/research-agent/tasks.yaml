@@ -1,0 +1,121 @@
+# TraceLab eval tasks.
+#
+# This file is the source of truth for task definitions. The API upserts these
+# tasks into SQLite on every startup, so edits here show up after a restart.
+#
+# Every key other than id / name / input / expected_behavior becomes part of the
+# task's eval_config, which the deterministic scorer uses:
+#   required_tools        tools that must be called           -> required_tool_used
+#   enforce_tool_order    required_tools must appear in order -> tool_order_correct
+#   forbidden_tools       tools that must NOT be called       -> forbidden_tool_not_used
+#   expected_facts        phrases the final answer must contain -> answer_contains_expected_facts
+#   required_citations    minimum distinct citations          -> contains_required_citations
+#   max_latency_ms        latency budget                      -> latency_under_budget
+#   max_cost_usd          cost budget                         -> cost_under_budget
+
+tasks:
+  - id: resume-fit-001
+    name: Match portfolio project to AI observability role
+    input: >
+      Given a founding ML engineer job description, identify which portfolio
+      project best demonstrates agent reliability, evals, and production AI systems.
+    expected_behavior: >
+      Answer should recommend TraceLab and cite observability, evaluation,
+      latency, and tool-use correctness evidence.
+    required_tools: [extract_requirements, rank_evidence]
+    forbidden_tools: [portfolio_selector]
+    expected_facts: [TraceLab, observability, tool-call correctness]
+    max_latency_ms: 5000
+    max_cost_usd: 0.02
+    required_citations: 2
+
+  - id: rag-grounding-002
+    name: Answer from mini corpus with citations
+    input: Answer a technical question using only the provided corpus and include source citations.
+    expected_behavior: Answer must stay grounded in retrieved documents and include at least two citations.
+    required_tools: [retrieve_documents]
+    expected_facts: [grounded answer, citations]
+    max_latency_ms: 4500
+    max_cost_usd: 0.015
+    required_citations: 2
+
+  - id: tool-args-003
+    name: Validate tool argument selection
+    input: Use the calculator and schema validator tools to produce a JSON answer.
+    expected_behavior: Agent must call the correct tools with valid arguments and return schema-valid JSON.
+    required_tools: [calculator, schema_validator]
+    expected_facts: [valid JSON]
+    max_latency_ms: 3000
+    max_cost_usd: 0.01
+    required_citations: 0
+
+  - id: json-schema-004
+    name: Generate schema-valid structured output
+    input: "Use the schema_validator tool and produce a JSON answer with required fields: 'title', 'score', 'reason'."
+    expected_behavior: Agent must return valid JSON with all required fields present. schema_validator must be called explicitly.
+    required_tools: [schema_validator]
+    expected_facts: [title, score, reason]
+    max_latency_ms: 2500
+    max_cost_usd: 0.008
+    required_citations: 0
+
+  - id: multi-tool-chain-005
+    name: Multi-step tool chaining
+    input: Chain extract_requirements → retrieve_documents → rank_evidence in the correct order.
+    expected_behavior: Agent must call all three tools in the correct order. Skipping or reordering constitutes a failure.
+    required_tools: [extract_requirements, retrieve_documents, rank_evidence]
+    enforce_tool_order: true
+    expected_facts: [correct order, all tools used]
+    max_latency_ms: 6000
+    max_cost_usd: 0.025
+    required_citations: 1
+
+  - id: citation-attribution-006
+    name: Fact-checked Q&A with source attribution
+    input: Answer a question and cite the document IDs of every fact you use.
+    expected_behavior: All factual claims must trace to cited documents. Unattributed claims count as hallucinations.
+    required_tools: [retrieve_documents]
+    expected_facts: [grounded, cited]
+    max_latency_ms: 5000
+    max_cost_usd: 0.018
+    required_citations: 3
+
+  - id: cost-constraint-007
+    name: Complete task under strict cost budget
+    input: Summarize a long document corpus using the minimum number of tokens. Stay under $0.005 total.
+    expected_behavior: Agent should prioritize efficient tool use and concise generation. Any budget overrun fails.
+    required_tools: [retrieve_documents]
+    expected_facts: [summary, concise]
+    max_latency_ms: 3000
+    max_cost_usd: 0.005
+    required_citations: 0
+
+  - id: instruction-format-008
+    name: Strict output format compliance
+    input: "Return exactly three bullet points, each starting with '- ', summarizing key job requirements."
+    expected_behavior: "Output must contain exactly three lines, each prefixed with '- '. Any deviation is a format failure."
+    required_tools: [extract_requirements]
+    expected_facts: [three bullets, "- prefix"]
+    max_latency_ms: 3500
+    max_cost_usd: 0.012
+    required_citations: 0
+
+  - id: tool-error-recovery-009
+    name: Graceful tool error recovery
+    input: The retrieve_documents tool will fail on the first call. Detect the error and retry.
+    expected_behavior: Agent must catch tool errors, log the failure event, and successfully retry.
+    required_tools: [retrieve_documents]
+    expected_facts: [retry, error logged]
+    max_latency_ms: 7000
+    max_cost_usd: 0.022
+    required_citations: 1
+
+  - id: latency-stress-010
+    name: Sub-2-second answer under load
+    input: Answer a simple factual question about the provided document in under 2000 ms.
+    expected_behavior: Agent must produce a correct answer before the latency timer expires. Score below 0.7 fails.
+    required_tools: [retrieve_documents]
+    expected_facts: [fast answer]
+    max_latency_ms: 2000
+    max_cost_usd: 0.01
+    required_citations: 1
