@@ -177,7 +177,7 @@ export function ComparePage({ route, runs }: { route: Route; runs: Run[] }) {
               </div>
             </header>
             <div className="tableScroll">
-              <table className="dataTable">
+              <table className="dataTable metricsTable">
                 <thead>
                   <tr>
                     <th>Metric</th>

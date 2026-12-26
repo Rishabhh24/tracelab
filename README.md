@@ -2,7 +2,9 @@
 
 AI agent evaluation and observability dashboard.
 
-![TraceLab overview: KPI tiles, eval score by run, most failed metrics, and task health](docs/tracelab-overview.png)
+**[Try the live demo](https://rishabhh24.github.io/tracelab/)**: run a working or a broken agent and see which checks it fails. No install or sign-up.
+
+[![Try it page: the broken agent's steps next to the four checks it failed](docs/tracelab-try.png)](https://rishabhh24.github.io/tracelab/)
 
 TraceLab is a portfolio-grade developer tool for inspecting AI agent runs. It captures model prompts, tool calls, observations, final outputs, latency, token usage, estimated cost, and eval results so agent failures are easy to debug.
 
@@ -12,6 +14,7 @@ AI agents fail in ways normal app logs do not explain: wrong tool arguments, uns
 
 ## What It Shows
 
+- **Try it** (home page): run a working or a broken agent, watch each step, and see which checks pass or fail
 - **Overview**: pass rate, average score, latency and cost tiles, an eval-score-by-run chart against the 75% gate, the most frequently failing metrics, recent failures, and per-task health
 - **Runs**: searchable, filterable run list (status, task, sort) with a run detail view: latency/cost budget meters, a trace waterfall, a JSON event inspector, eval results, final vs expected answer, and a diff against the previous run of the same task
 - **Compare**: pick any two runs and see score/latency/cost/token deltas, per-metric regressions and fixes, and tool-call sequence differences
@@ -19,6 +22,8 @@ AI agents fail in ways normal app logs do not explain: wrong tool arguments, uns
 - **Run agent from the UI**: trigger good or bad demo runs and reset demo data without leaving the dashboard
 - Shareable URLs for every view (a run, a trace step, a comparison, a filtered list), light/dark theme, keyboard shortcuts (`/` search, `j`/`k` move through runs)
 - Server-side deterministic scoring and a CLI quality gate for CI
+
+![Overview: headline numbers, eval score by run, most failed metrics, and task health](docs/tracelab-overview.png)
 
 ## Architecture
 
@@ -40,11 +45,28 @@ React dashboard
 
 ## Demo Flow
 
-1. Start everything with `npm run dev` and open the dashboard.
+1. Start everything with `npm run dev` and open the dashboard at http://127.0.0.1:5173/#/overview.
 2. Click **Run agent** → **good**: a passing trace appears and opens.
 3. Click **Run agent** → **bad**: a failing trace appears, with the failed metrics and the regression vs the good run.
 4. Open **Compare** to diff the two runs metric by metric and tool by tool.
 5. Run the eval gate and watch the bad run fail CI-style.
+
+## Live Demo
+
+The [public site](https://rishabhh24.github.io/tracelab/) is this same React app, built with `vite build --mode demo`. That build has no server. The code in `apps/web/src/demo` stands in for the API: it runs the scripted agent, scores the run, and saves it in the visitor's own `localStorage`, so visitors never see or change each other's runs. The agents don't call a language model, and their step times are sampled rather than measured.
+
+The in-browser agent, scorer, and comparison are TypeScript ports of the Python code. CI keeps the two in step:
+
+- `scripts/export_demo.py` writes the demo data, plus the Python code's own results, to JSON. CI fails if the committed files are out of date.
+- `npm run test:web` runs the TypeScript ports on the same inputs and requires identical results.
+
+After changing `tasks.yaml`, `scoring.py`, `seed.py`, or the demo agent, regenerate the files:
+
+```bash
+.venv/bin/python scripts/export_demo.py
+```
+
+Preview the public version with `npm run demo` at http://127.0.0.1:5174. Every push to `main` that passes CI is deployed to GitHub Pages.
 
 ## Stack
 
@@ -86,7 +108,7 @@ Start the API and the dashboard together:
 npm run dev
 ```
 
-Open http://127.0.0.1:5173. The dashboard talks to the API through a Vite proxy at `/api`.
+Open http://127.0.0.1:5173 for the Try it page, or http://127.0.0.1:5173/#/overview for the dashboard. The app talks to the API through a Vite proxy at `/api`.
 
 If port 8000 is already taken, move the API; the dashboard proxy follows it:
 
@@ -94,7 +116,7 @@ If port 8000 is already taken, move the API; the dashboard proxy follows it:
 TRACELAB_API_PORT=8001 npm run dev
 ```
 
-Other scripts: `npm run api`, `npm run web`, `npm test` (backend tests), `npm run build`.
+Other scripts: `npm run api`, `npm run web`, `npm test` (backend tests), `npm run test:web` (live demo tests), `npm run build`.
 
 ## Generate A New Trace
 
@@ -137,7 +159,7 @@ Deliberately fail the gate:
 PYTHONPATH=packages/evals .venv/bin/python -m tracelab_evals.run_eval --mode bad --min-score 0.75 --max-failed 0
 ```
 
-This is the core production signal of the project: AI behavior can be regression-tested before release. CI runs the backend tests, builds the dashboard, and checks that the gate passes the good agent and fails the bad one.
+This is the core production signal of the project: AI behavior can be regression-tested before release. CI runs the backend tests, builds the dashboard, checks that the gate passes the good agent and fails the bad one, and then deploys the live demo from `main`.
 
 ## API
 

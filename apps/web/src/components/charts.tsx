@@ -138,7 +138,7 @@ export function ScoreLineChart({
 
           {/* Drawn after the series so its halo masks the line where they cross. */}
           {threshold !== undefined && (
-            <text className="refText" x={width - M.right} y={y(threshold) - 6} textAnchor="end">
+            <text className="refText" x={M.left + 8} y={y(threshold) - 6}>
               Gate {Math.round(threshold * 100)}%
             </text>
           )}

@@ -7,6 +7,8 @@
     "api": "node scripts/dev.mjs api",
     "web": "node scripts/dev.mjs web",
     "test": "node scripts/dev.mjs test",
-    "build": "npm --prefix apps/web run build"
+    "test:web": "npm --prefix apps/web test",
+    "build": "npm --prefix apps/web run build",
+    "demo": "npm --prefix apps/web run demo"
   }
 }

@@ -8,7 +8,8 @@ export type Async<T> = {
   data: T | undefined;
   error: Error | undefined;
   loading: boolean;
-  reload: () => void;
+  /** Resolves once the refreshed data is in. */
+  reload: () => Promise<void>;
 };
 
 /** Fetch on mount and whenever deps change. Keeps the previous data while refetching. */
@@ -17,9 +18,11 @@ export function useAsync<T>(fn: () => Promise<T>, deps: React.DependencyList): A
   const [error, setError] = useState<Error>();
   const [loading, setLoading] = useState(true);
   const [nonce, setNonce] = useState(0);
+  const pending = useRef<(() => void)[]>([]);
 
   useEffect(() => {
     let cancelled = false;
+    const waiters = pending.current.splice(0);
     setLoading(true);
     fn()
       .then((value) => {
@@ -31,15 +34,25 @@ export function useAsync<T>(fn: () => Promise<T>, deps: React.DependencyList): A
         if (!cancelled) setError(err);
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (cancelled) return;
+        setLoading(false);
+        waiters.splice(0).forEach((done) => done());
       });
     return () => {
       cancelled = true;
+      pending.current.unshift(...waiters); // superseded: the next fetch answers them
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [...deps, nonce]);
 
-  const reload = useCallback(() => setNonce((n) => n + 1), []);
+  const reload = useCallback(
+    () =>
+      new Promise<void>((resolve) => {
+        pending.current.push(resolve);
+        setNonce((n) => n + 1);
+      }),
+    [],
+  );
   return { data, error, loading, reload };
 }
 

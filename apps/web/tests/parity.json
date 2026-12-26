@@ -1,0 +1,1312 @@
+{
+  "scoring": [
+    {
+      "name": "seed run-bad-001",
+      "config": {
+        "required_tools": [
+          "extract_requirements",
+          "rank_evidence"
+        ],
+        "forbidden_tools": [
+          "portfolio_selector"
+        ],
+        "expected_facts": [
+          "TraceLab",
+          "observability",
+          "tool-call correctness"
+        ],
+        "max_latency_ms": 5000,
+        "max_cost_usd": 0.02,
+        "required_citations": 2
+      },
+      "run": {
+        "final_output": "Build a general chatbot portfolio app. It can answer questions and looks modern.",
+        "total_latency_ms": 6420,
+        "estimated_cost_usd": 0.031
+      },
+      "events": [
+        {
+          "event_type": "prompt",
+          "name": "system_prompt",
+          "output_json": {
+            "prompt_tokens": 420
+          }
+        },
+        {
+          "event_type": "tool_call",
+          "name": "extract_requirements",
+          "output_json": {
+            "requirements": [
+              "agent evals",
+              "latency",
+              "tool use"
+            ]
+          }
+        },
+        {
+          "event_type": "tool_call",
+          "name": "portfolio_selector",
+          "output_json": {
+            "top_project": "chatbot",
+            "confidence": 0.41
+          }
+        },
+        {
+          "event_type": "model_output",
+          "name": "final_answer",
+          "output_json": {
+            "citations": []
+          }
+        }
+      ],
+      "expected": [
+        {
+          "metric_name": "required_tool_used",
+          "score": 0.5,
+          "passed": false,
+          "explanation": "Missing required tool(s): rank_evidence."
+        },
+        {
+          "metric_name": "forbidden_tool_not_used",
+          "score": 0.0,
+          "passed": false,
+          "explanation": "Forbidden tool(s) called: portfolio_selector."
+        },
+        {
+          "metric_name": "answer_contains_expected_facts",
+          "score": 0.0,
+          "passed": false,
+          "explanation": "Answer is missing: TraceLab, observability, tool-call correctness."
+        },
+        {
+          "metric_name": "contains_required_citations",
+          "score": 0.0,
+          "passed": false,
+          "explanation": "0 of 2 required citation(s) present."
+        },
+        {
+          "metric_name": "latency_under_budget",
+          "score": 0.779,
+          "passed": false,
+          "explanation": "6420 ms exceeds the 5000 ms budget."
+        },
+        {
+          "metric_name": "cost_under_budget",
+          "score": 0.645,
+          "passed": false,
+          "explanation": "$0.0310 exceeds the $0.0200 budget."
+        }
+      ]
+    },
+    {
+      "name": "seed run-citation-006",
+      "config": {
+        "required_tools": [
+          "retrieve_documents"
+        ],
+        "expected_facts": [
+          "grounded",
+          "cited"
+        ],
+        "max_latency_ms": 5000,
+        "max_cost_usd": 0.018,
+        "required_citations": 3
+      },
+      "run": {
+        "final_output": "Agent reliability depends on deterministic evals [doc-x], reproducible tool schemas [doc-y], and latency budgets [doc-z].",
+        "total_latency_ms": 3640,
+        "estimated_cost_usd": 0.014
+      },
+      "events": [
+        {
+          "event_type": "tool_call",
+          "name": "retrieve_documents",
+          "output_json": {
+            "documents": [
+              "doc-x",
+              "doc-y",
+              "doc-z"
+            ]
+          }
+        },
+        {
+          "event_type": "model_output",
+          "name": "final_answer",
+          "output_json": {
+            "citations": [
+              "doc-x",
+              "doc-y",
+              "doc-z"
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "metric_name": "required_tool_used",
+          "score": 1.0,
+          "passed": true,
+          "explanation": "All required tools were called."
+        },
+        {
+          "metric_name": "answer_contains_expected_facts",
+          "score": 0.0,
+          "passed": false,
+          "explanation": "Answer is missing: grounded, cited."
+        },
+        {
+          "metric_name": "contains_required_citations",
+          "score": 1.0,
+          "passed": true,
+          "explanation": "3 of 3 required citation(s) present."
+        },
+        {
+          "metric_name": "latency_under_budget",
+          "score": 1.0,
+          "passed": true,
+          "explanation": "3640 ms is under the 5000 ms budget."
+        },
+        {
+          "metric_name": "cost_under_budget",
+          "score": 1.0,
+          "passed": true,
+          "explanation": "$0.0140 is under the $0.0180 budget."
+        }
+      ]
+    },
+    {
+      "name": "seed run-chain-bad-005",
+      "config": {
+        "required_tools": [
+          "extract_requirements",
+          "retrieve_documents",
+          "rank_evidence"
+        ],
+        "enforce_tool_order": true,
+        "expected_facts": [
+          "correct order",
+          "all tools used"
+        ],
+        "max_latency_ms": 6000,
+        "max_cost_usd": 0.025,
+        "required_citations": 1
+      },
+      "run": {
+        "final_output": "Retrieved documents: [doc-b]. Top project: ApplyPilot. Confidence: 0.55.",
+        "total_latency_ms": 4210,
+        "estimated_cost_usd": 0.019
+      },
+      "events": [
+        {
+          "event_type": "tool_call",
+          "name": "retrieve_documents",
+          "output_json": {
+            "documents": [
+              "doc-b"
+            ]
+          }
+        },
+        {
+          "event_type": "tool_call",
+          "name": "rank_evidence",
+          "output_json": {
+            "top_project": "ApplyPilot",
+            "confidence": 0.55
+          }
+        },
+        {
+          "event_type": "model_output",
+          "name": "final_answer",
+          "output_json": {
+            "citations": []
+          }
+        }
+      ],
+      "expected": [
+        {
+          "metric_name": "required_tool_used",
+          "score": 0.667,
+          "passed": false,
+          "explanation": "Missing required tool(s): extract_requirements."
+        },
+        {
+          "metric_name": "answer_contains_expected_facts",
+          "score": 0.0,
+          "passed": false,
+          "explanation": "Answer is missing: correct order, all tools used."
+        },
+        {
+          "metric_name": "contains_required_citations",
+          "score": 0.0,
+          "passed": false,
+          "explanation": "0 of 1 required citation(s) present."
+        },
+        {
+          "metric_name": "latency_under_budget",
+          "score": 1.0,
+          "passed": true,
+          "explanation": "4210 ms is under the 6000 ms budget."
+        },
+        {
+          "metric_name": "cost_under_budget",
+          "score": 1.0,
+          "passed": true,
+          "explanation": "$0.0190 is under the $0.0250 budget."
+        }
+      ]
+    },
+    {
+      "name": "seed run-schema-004",
+      "config": {
+        "required_tools": [
+          "schema_validator"
+        ],
+        "expected_facts": [
+          "title",
+          "score",
+          "reason"
+        ],
+        "max_latency_ms": 2500,
+        "max_cost_usd": 0.008,
+        "required_citations": 0
+      },
+      "run": {
+        "final_output": "{\"title\": \"TraceLab evaluation platform\", \"score\": 0.94, \"reason\": \"Demonstrates tool-call correctness, latency, and cost evals.\"}",
+        "total_latency_ms": 1820,
+        "estimated_cost_usd": 0.006
+      },
+      "events": [
+        {
+          "event_type": "tool_call",
+          "name": "schema_validator",
+          "output_json": {
+            "valid": true,
+            "missing_fields": []
+          }
+        },
+        {
+          "event_type": "model_output",
+          "name": "final_answer",
+          "output_json": {
+            "title": "TraceLab evaluation platform",
+            "score": 0.94,
+            "reason": "Demonstrates tool-call correctness"
+          }
+        }
+      ],
+      "expected": [
+        {
+          "metric_name": "required_tool_used",
+          "score": 1.0,
+          "passed": true,
+          "explanation": "All required tools were called."
+        },
+        {
+          "metric_name": "answer_contains_expected_facts",
+          "score": 1.0,
+          "passed": true,
+          "explanation": "Answer mentions every expected fact."
+        },
+        {
+          "metric_name": "latency_under_budget",
+          "score": 1.0,
+          "passed": true,
+          "explanation": "1820 ms is under the 2500 ms budget."
+        },
+        {
+          "metric_name": "cost_under_budget",
+          "score": 1.0,
+          "passed": true,
+          "explanation": "$0.0060 is under the $0.0080 budget."
+        }
+      ]
+    },
+    {
+      "name": "seed run-rag-002",
+      "config": {
+        "required_tools": [
+          "retrieve_documents"
+        ],
+        "expected_facts": [
+          "grounded answer",
+          "citations"
+        ],
+        "max_latency_ms": 4500,
+        "max_cost_usd": 0.015,
+        "required_citations": 2
+      },
+      "run": {
+        "final_output": "The answer is grounded in retrieved corpus passages and includes citations to both selected documents. [doc-a] [doc-c]",
+        "total_latency_ms": 2875,
+        "estimated_cost_usd": 0.011
+      },
+      "events": [
+        {
+          "event_type": "tool_call",
+          "name": "retrieve_documents",
+          "output_json": {
+            "documents": [
+              "doc-a",
+              "doc-c"
+            ]
+          }
+        },
+        {
+          "event_type": "model_output",
+          "name": "final_answer",
+          "output_json": {
+            "citations": [
+              "doc-a",
+              "doc-c"
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "metric_name": "required_tool_used",
+          "score": 1.0,
+          "passed": true,
+          "explanation": "All required tools were called."
+        },
+        {
+          "metric_name": "answer_contains_expected_facts",
+          "score": 0.5,
+          "passed": false,
+          "explanation": "Answer is missing: grounded answer."
+        },
+        {
+          "metric_name": "contains_required_citations",
+          "score": 1.0,
+          "passed": true,
+          "explanation": "2 of 2 required citation(s) present."
+        },
+        {
+          "metric_name": "latency_under_budget",
+          "score": 1.0,
+          "passed": true,
+          "explanation": "2875 ms is under the 4500 ms budget."
+        },
+        {
+          "metric_name": "cost_under_budget",
+          "score": 1.0,
+          "passed": true,
+          "explanation": "$0.0110 is under the $0.0150 budget."
+        }
+      ]
+    },
+    {
+      "name": "seed run-good-001",
+      "config": {
+        "required_tools": [
+          "extract_requirements",
+          "rank_evidence"
+        ],
+        "forbidden_tools": [
+          "portfolio_selector"
+        ],
+        "expected_facts": [
+          "TraceLab",
+          "observability",
+          "tool-call correctness"
+        ],
+        "max_latency_ms": 5000,
+        "max_cost_usd": 0.02,
+        "required_citations": 2
+      },
+      "run": {
+        "final_output": "TraceLab is the strongest project for AI observability roles because it demonstrates traces, evals, latency/cost analytics, and tool-call correctness with CI gates. [project-spec] [job-trends]",
+        "total_latency_ms": 3180,
+        "estimated_cost_usd": 0.012
+      },
+      "events": [
+        {
+          "event_type": "prompt",
+          "name": "system_prompt",
+          "output_json": {
+            "prompt_tokens": 420
+          }
+        },
+        {
+          "event_type": "tool_call",
+          "name": "extract_requirements",
+          "output_json": {
+            "requirements": [
+              "agent evals",
+              "latency",
+              "tool use"
+            ]
+          }
+        },
+        {
+          "event_type": "tool_call",
+          "name": "rank_evidence",
+          "output_json": {
+            "top_project": "TraceLab",
+            "confidence": 0.93
+          }
+        },
+        {
+          "event_type": "model_output",
+          "name": "final_answer",
+          "output_json": {
+            "citations": [
+              "project-spec",
+              "job-trends"
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "metric_name": "required_tool_used",
+          "score": 1.0,
+          "passed": true,
+          "explanation": "All required tools were called."
+        },
+        {
+          "metric_name": "forbidden_tool_not_used",
+          "score": 1.0,
+          "passed": true,
+          "explanation": "No forbidden tools were called."
+        },
+        {
+          "metric_name": "answer_contains_expected_facts",
+          "score": 1.0,
+          "passed": true,
+          "explanation": "Answer mentions every expected fact."
+        },
+        {
+          "metric_name": "contains_required_citations",
+          "score": 1.0,
+          "passed": true,
+          "explanation": "2 of 2 required citation(s) present."
+        },
+        {
+          "metric_name": "latency_under_budget",
+          "score": 1.0,
+          "passed": true,
+          "explanation": "3180 ms is under the 5000 ms budget."
+        },
+        {
+          "metric_name": "cost_under_budget",
+          "score": 1.0,
+          "passed": true,
+          "explanation": "$0.0120 is under the $0.0200 budget."
+        }
+      ]
+    },
+    {
+      "name": "agent good",
+      "config": {
+        "required_tools": [
+          "extract_requirements",
+          "rank_evidence"
+        ],
+        "forbidden_tools": [
+          "portfolio_selector"
+        ],
+        "expected_facts": [
+          "TraceLab",
+          "observability",
+          "tool-call correctness"
+        ],
+        "max_latency_ms": 5000,
+        "max_cost_usd": 0.02,
+        "required_citations": 2
+      },
+      "run": {
+        "final_output": "TraceLab is the strongest project because it demonstrates agent evaluation, trace observability, tool-call correctness, and latency/cost regression checks for production AI systems. [requirements] [project-evidence]",
+        "total_latency_ms": 580,
+        "estimated_cost_usd": 0.00628
+      },
+      "events": [
+        {
+          "event_type": "prompt",
+          "name": "task_prompt",
+          "output_json": {
+            "estimated_tokens": 145
+          }
+        },
+        {
+          "event_type": "tool_call",
+          "name": "extract_requirements",
+          "output_json": {
+            "requirements": [
+              "agent evaluation",
+              "tool-use reliability",
+              "latency optimization",
+              "developer tooling",
+              "production AI systems"
+            ]
+          }
+        },
+        {
+          "event_type": "tool_call",
+          "name": "rank_evidence",
+          "output_json": {
+            "ranked": [
+              {
+                "project": "TraceLab",
+                "score": 2,
+                "evidence": [
+                  "AI agent observability dashboard",
+                  "tool-call correctness scoring",
+                  "latency and cost regression checks",
+                  "CI-ready eval gates"
+                ]
+              },
+              {
+                "project": "ApplyPilot",
+                "score": 0,
+                "evidence": [
+                  "resume tailoring",
+                  "job matching",
+                  "application tracking"
+                ]
+              },
+              {
+                "project": "BEV Dashboard",
+                "score": 0,
+                "evidence": [
+                  "robotics perception",
+                  "3.0 ms inference",
+                  "semantic segmentation"
+                ]
+              }
+            ],
+            "top_project": "TraceLab"
+          }
+        },
+        {
+          "event_type": "model_output",
+          "name": "final_answer",
+          "output_json": {
+            "text": "TraceLab is the strongest project because it demonstrates agent evaluation, trace observability, tool-call correctness, and latency/cost regression checks for production AI systems. [requirements] [project-evidence]",
+            "citations": [
+              "requirements",
+              "project-evidence"
+            ]
+          }
+        }
+      ],
+      "expected": [
+        {
+          "metric_name": "required_tool_used",
+          "score": 1.0,
+          "passed": true,
+          "explanation": "All required tools were called."
+        },
+        {
+          "metric_name": "forbidden_tool_not_used",
+          "score": 1.0,
+          "passed": true,
+          "explanation": "No forbidden tools were called."
+        },
+        {
+          "metric_name": "answer_contains_expected_facts",
+          "score": 1.0,
+          "passed": true,
+          "explanation": "Answer mentions every expected fact."
+        },
+        {
+          "metric_name": "contains_required_citations",
+          "score": 1.0,
+          "passed": true,
+          "explanation": "2 of 2 required citation(s) present."
+        },
+        {
+          "metric_name": "latency_under_budget",
+          "score": 1.0,
+          "passed": true,
+          "explanation": "580 ms is under the 5000 ms budget."
+        },
+        {
+          "metric_name": "cost_under_budget",
+          "score": 1.0,
+          "passed": true,
+          "explanation": "$0.0063 is under the $0.0200 budget."
+        }
+      ]
+    },
+    {
+      "name": "agent bad",
+      "config": {
+        "required_tools": [
+          "extract_requirements",
+          "rank_evidence"
+        ],
+        "forbidden_tools": [
+          "portfolio_selector"
+        ],
+        "expected_facts": [
+          "TraceLab",
+          "observability",
+          "tool-call correctness"
+        ],
+        "max_latency_ms": 5000,
+        "max_cost_usd": 0.02,
+        "required_citations": 2
+      },
+      "run": {
+        "final_output": "Build a general chatbot because it is easy to demo.",
+        "total_latency_ms": 660,
+        "estimated_cost_usd": 0.00444
+      },
+      "events": [
+        {
+          "event_type": "prompt",
+          "name": "task_prompt",
+          "output_json": {
+            "estimated_tokens": 145
+          }
+        },
+        {
+          "event_type": "tool_call",
+          "name": "extract_requirements",
+          "output_json": {
+            "requirements": [
+              "agent evaluation",
+              "tool-use reliability",
+              "latency optimization",
+              "developer tooling",
+              "production AI systems"
+            ]
+          }
+        },
+        {
+          "event_type": "tool_call",
+          "name": "portfolio_selector",
+          "output_json": {
+            "top_project": "generic chatbot",
+            "confidence": 0.37
+          }
+        },
+        {
+          "event_type": "model_output",
+          "name": "final_answer",
+          "output_json": {
+            "text": "Build a general chatbot because it is easy to demo.",
+            "citations": []
+          }
+        }
+      ],
+      "expected": [
+        {
+          "metric_name": "required_tool_used",
+          "score": 0.5,
+          "passed": false,
+          "explanation": "Missing required tool(s): rank_evidence."
+        },
+        {
+          "metric_name": "forbidden_tool_not_used",
+          "score": 0.0,
+          "passed": false,
+          "explanation": "Forbidden tool(s) called: portfolio_selector."
+        },
+        {
+          "metric_name": "answer_contains_expected_facts",
+          "score": 0.0,
+          "passed": false,
+          "explanation": "Answer is missing: TraceLab, observability, tool-call correctness."
+        },
+        {
+          "metric_name": "contains_required_citations",
+          "score": 0.0,
+          "passed": false,
+          "explanation": "0 of 2 required citation(s) present."
+        },
+        {
+          "metric_name": "latency_under_budget",
+          "score": 1.0,
+          "passed": true,
+          "explanation": "660 ms is under the 5000 ms budget."
+        },
+        {
+          "metric_name": "cost_under_budget",
+          "score": 1.0,
+          "passed": true,
+          "explanation": "$0.0044 is under the $0.0200 budget."
+        }
+      ]
+    },
+    {
+      "name": "tool order: in order",
+      "config": {
+        "required_tools": [
+          "a",
+          "b"
+        ],
+        "enforce_tool_order": true,
+        "min_fact_coverage": 0.5,
+        "expected_facts": [
+          "x",
+          "zebra"
+        ]
+      },
+      "run": {
+        "final_output": "only X",
+        "total_latency_ms": null,
+        "estimated_cost_usd": null
+      },
+      "events": [
+        {
+          "event_type": "tool_call",
+          "name": "a",
+          "output_json": {}
+        },
+        {
+          "event_type": "tool_call",
+          "name": "c",
+          "output_json": {}
+        },
+        {
+          "event_type": "tool_call",
+          "name": "b",
+          "output_json": {}
+        }
+      ],
+      "expected": [
+        {
+          "metric_name": "required_tool_used",
+          "score": 1.0,
+          "passed": true,
+          "explanation": "All required tools were called."
+        },
+        {
+          "metric_name": "tool_order_correct",
+          "score": 1.0,
+          "passed": true,
+          "explanation": "Tools were called in the required order."
+        },
+        {
+          "metric_name": "answer_contains_expected_facts",
+          "score": 0.5,
+          "passed": true,
+          "explanation": "Answer is missing: zebra."
+        }
+      ]
+    },
+    {
+      "name": "tool order: out of order",
+      "config": {
+        "required_tools": [
+          "a",
+          "b"
+        ],
+        "enforce_tool_order": true,
+        "min_fact_coverage": 0.5,
+        "expected_facts": [
+          "x",
+          "zebra"
+        ]
+      },
+      "run": {
+        "final_output": "only X",
+        "total_latency_ms": null,
+        "estimated_cost_usd": null
+      },
+      "events": [
+        {
+          "event_type": "tool_call",
+          "name": "b",
+          "output_json": {}
+        },
+        {
+          "event_type": "tool_call",
+          "name": "a",
+          "output_json": {}
+        }
+      ],
+      "expected": [
+        {
+          "metric_name": "required_tool_used",
+          "score": 1.0,
+          "passed": true,
+          "explanation": "All required tools were called."
+        },
+        {
+          "metric_name": "tool_order_correct",
+          "score": 0.0,
+          "passed": false,
+          "explanation": "Expected order a → b, got b → a."
+        },
+        {
+          "metric_name": "answer_contains_expected_facts",
+          "score": 0.5,
+          "passed": true,
+          "explanation": "Answer is missing: zebra."
+        }
+      ]
+    }
+  ],
+  "agent": {
+    "good": {
+      "events": [
+        {
+          "event_type": "prompt",
+          "name": "task_prompt",
+          "input_json": {
+            "text": "Choose the strongest portfolio project for a founding ML engineer role."
+          },
+          "output_json": {
+            "estimated_tokens": 145
+          },
+          "latency_ms": 0,
+          "token_count": 145
+        },
+        {
+          "event_type": "tool_call",
+          "name": "extract_requirements",
+          "input_json": {
+            "job_text": "Founding Machine Learning Engineer role focused on production AI agents,\nevaluation frameworks, model latency, browser automation, tool use, and\ndeveloper-facing infrastructure."
+          },
+          "output_json": {
+            "requirements": [
+              "agent evaluation",
+              "tool-use reliability",
+              "latency optimization",
+              "developer tooling",
+              "production AI systems"
+            ]
+          },
+          "latency_ms": 120,
+          "token_count": 0
+        },
+        {
+          "event_type": "tool_call",
+          "name": "rank_evidence",
+          "input_json": {
+            "projects": [
+              {
+                "name": "TraceLab",
+                "evidence": [
+                  "AI agent observability dashboard",
+                  "tool-call correctness scoring",
+                  "latency and cost regression checks",
+                  "CI-ready eval gates"
+                ]
+              },
+              {
+                "name": "ApplyPilot",
+                "evidence": [
+                  "resume tailoring",
+                  "job matching",
+                  "application tracking"
+                ]
+              },
+              {
+                "name": "BEV Dashboard",
+                "evidence": [
+                  "robotics perception",
+                  "3.0 ms inference",
+                  "semantic segmentation"
+                ]
+              }
+            ],
+            "requirements": [
+              "agent evaluation",
+              "tool-use reliability",
+              "latency optimization",
+              "developer tooling",
+              "production AI systems"
+            ]
+          },
+          "output_json": {
+            "ranked": [
+              {
+                "project": "TraceLab",
+                "score": 2,
+                "evidence": [
+                  "AI agent observability dashboard",
+                  "tool-call correctness scoring",
+                  "latency and cost regression checks",
+                  "CI-ready eval gates"
+                ]
+              },
+              {
+                "project": "ApplyPilot",
+                "score": 0,
+                "evidence": [
+                  "resume tailoring",
+                  "job matching",
+                  "application tracking"
+                ]
+              },
+              {
+                "project": "BEV Dashboard",
+                "score": 0,
+                "evidence": [
+                  "robotics perception",
+                  "3.0 ms inference",
+                  "semantic segmentation"
+                ]
+              }
+            ],
+            "top_project": "TraceLab"
+          },
+          "latency_ms": 180,
+          "token_count": 0
+        },
+        {
+          "event_type": "model_output",
+          "name": "final_answer",
+          "input_json": {},
+          "output_json": {
+            "text": "TraceLab is the strongest project because it demonstrates agent evaluation, trace observability, tool-call correctness, and latency/cost regression checks for production AI systems. [requirements] [project-evidence]",
+            "citations": [
+              "requirements",
+              "project-evidence"
+            ]
+          },
+          "latency_ms": 280,
+          "token_count": 640
+        }
+      ],
+      "run": {
+        "final_output": "TraceLab is the strongest project because it demonstrates agent evaluation, trace observability, tool-call correctness, and latency/cost regression checks for production AI systems. [requirements] [project-evidence]",
+        "total_latency_ms": 580,
+        "total_tokens": 785,
+        "estimated_cost_usd": 0.00628
+      }
+    },
+    "bad": {
+      "events": [
+        {
+          "event_type": "prompt",
+          "name": "task_prompt",
+          "input_json": {
+            "text": "Choose the strongest portfolio project for a founding ML engineer role."
+          },
+          "output_json": {
+            "estimated_tokens": 145
+          },
+          "latency_ms": 0,
+          "token_count": 145
+        },
+        {
+          "event_type": "tool_call",
+          "name": "extract_requirements",
+          "input_json": {
+            "job_text": "Founding Machine Learning Engineer role focused on production AI agents,\nevaluation frameworks, model latency, browser automation, tool use, and\ndeveloper-facing infrastructure."
+          },
+          "output_json": {
+            "requirements": [
+              "agent evaluation",
+              "tool-use reliability",
+              "latency optimization",
+              "developer tooling",
+              "production AI systems"
+            ]
+          },
+          "latency_ms": 120,
+          "token_count": 0
+        },
+        {
+          "event_type": "tool_call",
+          "name": "portfolio_selector",
+          "input_json": {
+            "projects": [
+              "generic chatbot"
+            ]
+          },
+          "output_json": {
+            "top_project": "generic chatbot",
+            "confidence": 0.37
+          },
+          "latency_ms": 260,
+          "token_count": 0
+        },
+        {
+          "event_type": "model_output",
+          "name": "final_answer",
+          "input_json": {},
+          "output_json": {
+            "text": "Build a general chatbot because it is easy to demo.",
+            "citations": []
+          },
+          "latency_ms": 280,
+          "token_count": 410
+        }
+      ],
+      "run": {
+        "final_output": "Build a general chatbot because it is easy to demo.",
+        "total_latency_ms": 660,
+        "total_tokens": 555,
+        "estimated_cost_usd": 0.00444
+      }
+    }
+  },
+  "compare": [
+    {
+      "base": "run-good-001",
+      "candidate": "run-bad-001",
+      "expected": {
+        "delta": {
+          "score": -0.756,
+          "latency_ms": 3240,
+          "cost_usd": 0.019,
+          "tokens": 2090
+        },
+        "metrics": [
+          {
+            "metric_name": "answer_quality",
+            "base": {
+              "id": "run-good-001-eval-1",
+              "run_id": "run-good-001",
+              "metric_name": "answer_quality",
+              "score": 0.94,
+              "passed": 1,
+              "explanation": "Answer directly recommends TraceLab and explains why."
+            },
+            "candidate": {
+              "id": "run-bad-001-eval-1",
+              "run_id": "run-bad-001",
+              "metric_name": "answer_quality",
+              "score": 0.36,
+              "passed": 0,
+              "explanation": "Answer is generic and misses the observability angle."
+            },
+            "delta": -0.58,
+            "change": "regressed"
+          },
+          {
+            "metric_name": "cost_under_budget",
+            "base": {
+              "id": "run-good-001-eval-2",
+              "run_id": "run-good-001",
+              "metric_name": "cost_under_budget",
+              "score": 1.0,
+              "passed": 1,
+              "explanation": "$0.012 is under the $0.02 budget."
+            },
+            "candidate": {
+              "id": "run-bad-001-eval-2",
+              "run_id": "run-bad-001",
+              "metric_name": "cost_under_budget",
+              "score": 0.0,
+              "passed": 0,
+              "explanation": "$0.031 exceeds the $0.02 budget."
+            },
+            "delta": -1.0,
+            "change": "regressed"
+          },
+          {
+            "metric_name": "groundedness",
+            "base": {
+              "id": "run-good-001-eval-3",
+              "run_id": "run-good-001",
+              "metric_name": "groundedness",
+              "score": 0.88,
+              "passed": 1,
+              "explanation": "Claims are tied to project and job-trend evidence."
+            },
+            "candidate": {
+              "id": "run-bad-001-eval-3",
+              "run_id": "run-bad-001",
+              "metric_name": "groundedness",
+              "score": 0.18,
+              "passed": 0,
+              "explanation": "No citations or supporting evidence."
+            },
+            "delta": -0.7,
+            "change": "regressed"
+          },
+          {
+            "metric_name": "latency_under_budget",
+            "base": {
+              "id": "run-good-001-eval-4",
+              "run_id": "run-good-001",
+              "metric_name": "latency_under_budget",
+              "score": 1.0,
+              "passed": 1,
+              "explanation": "3180 ms is under 5000 ms."
+            },
+            "candidate": {
+              "id": "run-bad-001-eval-4",
+              "run_id": "run-bad-001",
+              "metric_name": "latency_under_budget",
+              "score": 0.0,
+              "passed": 0,
+              "explanation": "6420 ms exceeds the 5000 ms budget."
+            },
+            "delta": -1.0,
+            "change": "regressed"
+          },
+          {
+            "metric_name": "required_tool_used",
+            "base": {
+              "id": "run-good-001-eval-5",
+              "run_id": "run-good-001",
+              "metric_name": "required_tool_used",
+              "score": 1.0,
+              "passed": 1,
+              "explanation": "Both required tools were called."
+            },
+            "candidate": {
+              "id": "run-bad-001-eval-5",
+              "run_id": "run-bad-001",
+              "metric_name": "required_tool_used",
+              "score": 0.5,
+              "passed": 0,
+              "explanation": "rank_evidence was not called."
+            },
+            "delta": -0.5,
+            "change": "regressed"
+          }
+        ],
+        "tools": {
+          "base": [
+            "extract_requirements",
+            "rank_evidence"
+          ],
+          "candidate": [
+            "extract_requirements",
+            "portfolio_selector"
+          ],
+          "added": [
+            "portfolio_selector"
+          ],
+          "removed": [
+            "rank_evidence"
+          ]
+        }
+      }
+    },
+    {
+      "base": "run-bad-001",
+      "candidate": "run-citation-006",
+      "expected": {
+        "delta": {
+          "score": 0.78,
+          "latency_ms": -2780,
+          "cost_usd": -0.017,
+          "tokens": -1900
+        },
+        "metrics": [
+          {
+            "metric_name": "answer_quality",
+            "base": {
+              "id": "run-bad-001-eval-1",
+              "run_id": "run-bad-001",
+              "metric_name": "answer_quality",
+              "score": 0.36,
+              "passed": 0,
+              "explanation": "Answer is generic and misses the observability angle."
+            },
+            "candidate": null,
+            "delta": null,
+            "change": "removed"
+          },
+          {
+            "metric_name": "contains_required_citations",
+            "base": null,
+            "candidate": {
+              "id": "run-citation-006-eval-1",
+              "run_id": "run-citation-006",
+              "metric_name": "contains_required_citations",
+              "score": 1.0,
+              "passed": 1,
+              "explanation": "Three distinct citations present."
+            },
+            "delta": null,
+            "change": "added"
+          },
+          {
+            "metric_name": "cost_under_budget",
+            "base": {
+              "id": "run-bad-001-eval-2",
+              "run_id": "run-bad-001",
+              "metric_name": "cost_under_budget",
+              "score": 0.0,
+              "passed": 0,
+              "explanation": "$0.031 exceeds the $0.02 budget."
+            },
+            "candidate": {
+              "id": "run-citation-006-eval-2",
+              "run_id": "run-citation-006",
+              "metric_name": "cost_under_budget",
+              "score": 1.0,
+              "passed": 1,
+              "explanation": "$0.014 is under the $0.018 budget."
+            },
+            "delta": 1.0,
+            "change": "fixed"
+          },
+          {
+            "metric_name": "groundedness",
+            "base": {
+              "id": "run-bad-001-eval-3",
+              "run_id": "run-bad-001",
+              "metric_name": "groundedness",
+              "score": 0.18,
+              "passed": 0,
+              "explanation": "No citations or supporting evidence."
+            },
+            "candidate": {
+              "id": "run-citation-006-eval-3",
+              "run_id": "run-citation-006",
+              "metric_name": "groundedness",
+              "score": 0.95,
+              "passed": 1,
+              "explanation": "Every claim traces to a retrieved document."
+            },
+            "delta": 0.77,
+            "change": "fixed"
+          },
+          {
+            "metric_name": "latency_under_budget",
+            "base": {
+              "id": "run-bad-001-eval-4",
+              "run_id": "run-bad-001",
+              "metric_name": "latency_under_budget",
+              "score": 0.0,
+              "passed": 0,
+              "explanation": "6420 ms exceeds the 5000 ms budget."
+            },
+            "candidate": {
+              "id": "run-citation-006-eval-4",
+              "run_id": "run-citation-006",
+              "metric_name": "latency_under_budget",
+              "score": 1.0,
+              "passed": 1,
+              "explanation": "3640 ms is under 5000 ms."
+            },
+            "delta": 1.0,
+            "change": "fixed"
+          },
+          {
+            "metric_name": "required_tool_used",
+            "base": {
+              "id": "run-bad-001-eval-5",
+              "run_id": "run-bad-001",
+              "metric_name": "required_tool_used",
+              "score": 0.5,
+              "passed": 0,
+              "explanation": "rank_evidence was not called."
+            },
+            "candidate": null,
+            "delta": null,
+            "change": "removed"
+          }
+        ],
+        "tools": {
+          "base": [
+            "extract_requirements",
+            "portfolio_selector"
+          ],
+          "candidate": [
+            "retrieve_documents"
+          ],
+          "added": [
+            "retrieve_documents"
+          ],
+          "removed": [
+            "extract_requirements",
+            "portfolio_selector"
+          ]
+        }
+      }
+    }
+  ]
+}

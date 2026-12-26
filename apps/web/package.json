@@ -6,6 +6,9 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5173",
     "build": "tsc -b && vite build",
+    "demo": "vite --mode demo --host 127.0.0.1 --port 5174",
+    "build:demo": "tsc -b && vite build --mode demo",
+    "test": "node --test tests/parity.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 5173"
   },
   "dependencies": {

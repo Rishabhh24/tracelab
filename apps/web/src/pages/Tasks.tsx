@@ -10,8 +10,10 @@ export function TasksPage({ route, tasks, onRan }: { route: Route; tasks: Task[]
   const q = route.query.get("q") ?? "";
   const visible = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    if (!needle) return tasks;
-    return tasks.filter((t) =>
+    // Tasks you can run come first.
+    const ordered = [...tasks].sort((a, b) => Number(b.runnable) - Number(a.runnable));
+    if (!needle) return ordered;
+    return ordered.filter((t) =>
       [t.id, t.name, t.input, t.expected_behavior, ...(t.eval_config.required_tools ?? [])].join(" ").toLowerCase().includes(needle),
     );
   }, [tasks, q]);
@@ -83,7 +85,7 @@ export function TasksPage({ route, tasks, onRan }: { route: Route; tasks: Task[]
                   )}
                   {!!cfg.required_citations && (
                     <span className="chip" title="Required citations">
-                      <Quote size={11} aria-hidden /> {cfg.required_citations} citations
+                      <Quote size={11} aria-hidden /> {cfg.required_citations} citation{cfg.required_citations === 1 ? "" : "s"}
                     </span>
                   )}
                 </div>

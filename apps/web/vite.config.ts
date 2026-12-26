@@ -13,8 +13,11 @@ const proxy = {
   },
 };
 
-export default defineConfig({
+// `--mode demo` builds the public site: no API, and relative asset paths so it
+// works under a GitHub Pages project URL.
+export default defineConfig(({ mode }) => ({
+  base: mode === "demo" ? "./" : "/",
   plugins: [react()],
   server: { proxy },
   preview: { proxy },
-});
+}));

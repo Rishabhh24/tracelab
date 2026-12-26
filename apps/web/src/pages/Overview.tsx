@@ -102,32 +102,34 @@ export function Overview({ runs, tasks }: { runs: Run[]; tasks: Task[] }) {
           />
           <details className="tableView">
             <summary>View as table</summary>
-            <table className="dataTable">
-              <thead>
-                <tr>
-                  <th>Run</th>
-                  <th>Task</th>
-                  <th>Started</th>
-                  <th className="num">Score</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {chronological.map((r) => (
-                  <tr key={r.id}>
-                    <td>
-                      <a href={href(`/runs/${r.id}`)}>{r.id}</a>
-                    </td>
-                    <td>{r.task_name}</td>
-                    <td>{relativeTime(r.started_at)}</td>
-                    <td className="num">{formatScore(r.average_score)}</td>
-                    <td>
-                      <StatusPill status={r.status} size="sm" />
-                    </td>
+            <div className="tableScroll">
+              <table className="dataTable">
+                <thead>
+                  <tr>
+                    <th>Run</th>
+                    <th>Task</th>
+                    <th>Started</th>
+                    <th className="num">Score</th>
+                    <th>Status</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {chronological.map((r) => (
+                    <tr key={r.id}>
+                      <td>
+                        <a href={href(`/runs/${r.id}`)}>{r.id}</a>
+                      </td>
+                      <td>{r.task_name}</td>
+                      <td>{relativeTime(r.started_at)}</td>
+                      <td className="num">{formatScore(r.average_score)}</td>
+                      <td>
+                        <StatusPill status={r.status} size="sm" />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </details>
         </section>
 
@@ -196,7 +198,7 @@ export function Overview({ runs, tasks }: { runs: Run[]; tasks: Task[] }) {
               All tasks <ArrowRight size={14} aria-hidden />
             </a>
           </header>
-          <table className="dataTable">
+          <table className="dataTable healthTable">
             <thead>
               <tr>
                 <th>Task</th>

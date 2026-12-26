@@ -1,4 +1,10 @@
+import { demoApi } from "./demo/backend";
+import { ApiError } from "./errors";
+
 export const API_BASE: string = import.meta.env.VITE_API_URL ?? "/api";
+
+/** True in the public build (`vite build --mode demo`), which has no server behind it. */
+export const IS_DEMO = import.meta.env.MODE === "demo";
 
 export type RunStatus = "passed" | "failed" | "running";
 
@@ -44,6 +50,7 @@ export type EvalConfig = {
   required_tools?: string[];
   forbidden_tools?: string[];
   enforce_tool_order?: boolean;
+  min_fact_coverage?: number;
   expected_facts?: string[];
   max_latency_ms?: number;
   max_cost_usd?: number;
@@ -88,15 +95,6 @@ export type Comparison = {
 
 export type AgentMode = "good" | "bad";
 
-export class ApiError extends Error {
-  constructor(
-    message: string,
-    public status: number,
-  ) {
-    super(message);
-  }
-}
-
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
@@ -125,19 +123,27 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-export const api = {
-  health: () => request<{ status: string }>("/health"),
-  runs: () => request<Run[]>("/runs"),
-  run: (id: string) => request<RunDetail>(`/runs/${encodeURIComponent(id)}`),
-  deleteRun: (id: string) => request<{ id: string }>(`/runs/${encodeURIComponent(id)}`, { method: "DELETE" }),
-  tasks: () => request<Task[]>("/tasks"),
-  compare: (base: string, candidate: string) =>
-    request<Comparison>(`/compare?base=${encodeURIComponent(base)}&candidate=${encodeURIComponent(candidate)}`),
-  regression: (taskId: string) => request<Comparison>(`/regression/${encodeURIComponent(taskId)}`),
-  runAgent: (taskId: string, mode: AgentMode) =>
-    request<{ id: string; status: RunStatus }>("/agent/runs", {
-      method: "POST",
-      body: JSON.stringify({ task_id: taskId, mode }),
-    }),
-  reseed: () => request<{ status: string }>("/seed", { method: "POST" }),
+/** What the UI needs from a backend; implemented over HTTP and in the browser. */
+export type Api = {
+  runs: () => Promise<Run[]>;
+  run: (id: string) => Promise<RunDetail>;
+  deleteRun: (id: string) => Promise<{ id: string }>;
+  tasks: () => Promise<Task[]>;
+  compare: (base: string, candidate: string) => Promise<Comparison>;
+  runAgent: (taskId: string, mode: AgentMode) => Promise<{ id: string; status: RunStatus }>;
+  reseed: () => Promise<{ status: string }>;
 };
+
+const httpApi: Api = {
+  runs: () => request("/runs"),
+  run: (id) => request(`/runs/${encodeURIComponent(id)}`),
+  deleteRun: (id) => request(`/runs/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  tasks: () => request("/tasks"),
+  compare: (base, candidate) =>
+    request(`/compare?base=${encodeURIComponent(base)}&candidate=${encodeURIComponent(candidate)}`),
+  runAgent: (taskId, mode) =>
+    request("/agent/runs", { method: "POST", body: JSON.stringify({ task_id: taskId, mode }) }),
+  reseed: () => request("/seed", { method: "POST" }),
+};
+
+export const api: Api = IS_DEMO ? demoApi : httpApi;

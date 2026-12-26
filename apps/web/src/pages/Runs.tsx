@@ -22,7 +22,7 @@ export function RunsPage({
   route: Route;
   runs: Run[];
   tasks: Task[];
-  onChanged: () => void;
+  onChanged: () => Promise<unknown>;
 }) {
   const q = route.query.get("q") ?? "";
   const status = route.query.get("status") ?? "all";
@@ -187,8 +187,9 @@ export function RunsPage({
             route={route}
             runs={runs}
             onBack={() => navigate("/runs", listParams(route))}
-            onDeleted={() => {
-              onChanged();
+            onDeleted={async () => {
+              // Refresh first, or the stale list would reselect the deleted run.
+              await onChanged();
               navigate("/runs", listParams(route), { replace: true });
             }}
           />
